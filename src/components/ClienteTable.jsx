@@ -16,7 +16,7 @@ export default function ClienteTable({ clientes = [], onDelete, onEdit, onOpenAd
               <span>{c.nome}</span>
             </td>
             <td data-label='Celular'>{c.telefone}</td>
-            <td data-label='CPF'>{c.cpf}</td>
+            <td data-label='CPF'>{c.cpf || '-'}</td>
             <td className='client-actions' data-label='Ações'>
               {showingInactive ? (
                 <button

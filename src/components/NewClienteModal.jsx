@@ -31,15 +31,15 @@ export default function NewClienteModal({ open, onClose, onCreated, onUpdated, m
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    if (!nome.trim() || !cpf.trim() || !telefone.trim()) {
-      setError('Preencha nome, CPF e telefone');
+    if (!nome.trim() || !telefone.trim()) {
+      setError('Preencha nome e telefone');
       return;
     }
     setLoading(true);
     try {
       const payload = {
         nome: nome.trim(),
-        cpf: cpf.trim().replace(/[^0-9]/g, ''),
+        cpf: cpf.replace(/[^0-9]/g, '') || null,
         telefone: telefone.trim().replace(/[^0-9]/g, ''),
       };
 
