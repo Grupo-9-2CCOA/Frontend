@@ -242,14 +242,15 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
         </header>
 
         <form onSubmit={handleSubmit}>
+          <p className='legenda-obrigatorio'><span className='campo-obrigatorio' aria-hidden='true'>*</span> Campos obrigatórios</p>
           <div className='pedido-modal-grade'>
             <label>
-              Produto*
+              <span>Produto<span className='campo-obrigatorio' aria-hidden='true'>*</span></span>
               <input value={produto} onChange={(event) => setProduto(event.target.value)} maxLength='100' required />
             </label>
 
             <label>
-              Cliente*
+              <span>Cliente<span className='campo-obrigatorio' aria-hidden='true'>*</span></span>
               <select value={clienteSelecionado?.id || ''} onChange={selecionarCliente} disabled={carregandoClientes} required>
                 <option value=''>{carregandoClientes ? 'Carregando clientes...' : 'Selecione um cliente'}</option>
                 {clientes.map((cliente) => <option key={cliente.id} value={cliente.id}>{cliente.nome}</option>)}
@@ -257,12 +258,12 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
             </label>
 
             <label>
-              Valor*
+              <span>Valor<span className='campo-obrigatorio' aria-hidden='true'>*</span></span>
               <input type='number' value={valor} onChange={(event) => setValor(event.target.value)} min='0.01' step='0.01' placeholder='0,00' required />
             </label>
 
             <label>
-              Endereço*
+              <span>Endereço<span className='campo-obrigatorio' aria-hidden='true'>*</span></span>
               <select
                 value={enderecoSelecionado?.id || ''}
                 onChange={selecionarEndereco}
@@ -290,7 +291,7 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
               </label>
             ) : (
               <label>
-                Pagamento*
+                <span>Pagamento<span className='campo-obrigatorio' aria-hidden='true'>*</span></span>
                 <select value={pagamentoId} onChange={(event) => setPagamentoId(event.target.value)} required>
                   {STATUS_PAGAMENTO.map((pagamento) => (
                     <option key={pagamento.id} value={pagamento.id}>{pagamento.estado}</option>
@@ -305,7 +306,7 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
             </label>
 
             <label>
-              Data de entrega*
+              <span>Data de entrega<span className='campo-obrigatorio' aria-hidden='true'>*</span></span>
               <input
                 type='text'
                 value={dataEntrega}
@@ -316,7 +317,7 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
             </label>
 
             <label>
-              Horário de entrega*
+              <span>Horário de entrega<span className='campo-obrigatorio' aria-hidden='true'>*</span></span>
               <input
                 type='text'
                 value={horario}
@@ -332,7 +333,7 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
             </label>
 
             <label className='pedido-modal-descricao'>
-              Descrição*
+              <span>Descrição<span className='campo-obrigatorio' aria-hidden='true'>*</span></span>
               <textarea value={descricao} onChange={(event) => setDescricao(event.target.value)} maxLength='200' required />
             </label>
           </div>

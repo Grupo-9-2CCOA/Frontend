@@ -282,3 +282,16 @@ textarea:focus-visible,
   outline: 2px solid var(--doces-wine);
   outline-offset: 2px;
 }
+
+/* Marcação de campos obrigatórios (formulários de pedido, cliente e endereço) */
+.campo-obrigatorio {
+  color: #a72b3b;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.legenda-obrigatorio {
+  margin: 0 0 12px;
+  color: var(--doces-muted);
+  font-size: 0.85rem;
+}

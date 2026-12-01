@@ -65,19 +65,20 @@ export default function NewClienteModal({ open, onClose, onCreated, onUpdated, m
         <button className='modal-close' aria-label='Fechar' onClick={onClose}>×</button>
         <h2 className='modal-title'>{isEdit ? 'Editar cliente' : 'Novo Cliente'}</h2>
         <form onSubmit={handleSubmit} className='modal-form'>
+          <p className='legenda-obrigatorio'><span className='campo-obrigatorio' aria-hidden='true'>*</span> Campos obrigatórios</p>
           <label>
-            Nome:
-            <input name='nome' placeholder={isEdit ? '' : 'Digite o nome completo'} value={nome} onChange={(e) => setNome(e.target.value)} />
+            Nome<span className='campo-obrigatorio' aria-hidden='true'>*</span>
+            <input name='nome' aria-required='true' placeholder={isEdit ? '' : 'Digite o nome completo'} value={nome} onChange={(e) => setNome(e.target.value)} />
           </label>
 
           <label>
-            CPF:
+            CPF (opcional)
             <input name='cpf' placeholder={isEdit ? '' : '000.000.000-00'} value={cpf} onChange={(e) => setCpf(e.target.value)} />
           </label>
 
           <label>
-            Celular:
-            <input name='telefone' placeholder={isEdit ? '' : '(00)00000-0000'} value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+            Celular<span className='campo-obrigatorio' aria-hidden='true'>*</span>
+            <input name='telefone' aria-required='true' placeholder={isEdit ? '' : '(00)00000-0000'} value={telefone} onChange={(e) => setTelefone(e.target.value)} />
           </label>
 
           <div style={{ textAlign: 'center', marginTop: 12 }}>
