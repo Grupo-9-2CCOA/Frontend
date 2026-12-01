@@ -80,23 +80,24 @@ export default function NovoEnderecoModal({ open, clienteId, onClose, onCreated 
         <h2 className='modal-title'>Novo endereço</h2>
 
         <form className='modal-form' onSubmit={handleSubmit}>
+          <p className='legenda-obrigatorio'><span className='campo-obrigatorio' aria-hidden='true'>*</span> Campos obrigatórios</p>
           <label>
-            Logradouro:
-            <input name='logradouro' value={logradouro} onChange={(e) => setLogradouro(e.target.value)} />
+            Logradouro<span className='campo-obrigatorio' aria-hidden='true'>*</span>
+            <input name='logradouro' aria-required='true' value={logradouro} onChange={(e) => setLogradouro(e.target.value)} />
           </label>
 
           <label>
-            Número:
-            <input name='numero' value={numero} onChange={(e) => setNumero(e.target.value)} />
+            Número<span className='campo-obrigatorio' aria-hidden='true'>*</span>
+            <input name='numero' aria-required='true' value={numero} onChange={(e) => setNumero(e.target.value)} />
           </label>
 
           <label>
-            CEP:
-            <input name='cep' value={cep} onChange={(e) => setCep(e.target.value)} />
+            CEP<span className='campo-obrigatorio' aria-hidden='true'>*</span>
+            <input name='cep' aria-required='true' value={cep} onChange={(e) => setCep(e.target.value)} />
           </label>
 
           <label>
-            Complemento (opcional):
+            Complemento (opcional)
             <input name='complemento' value={complemento} onChange={(e) => setComplemento(e.target.value)} />
           </label>
 
