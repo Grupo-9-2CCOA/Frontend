@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { atualizarStatusPedido, cancelarPedido, listarPedidos, listarPedidosPorData } from '../services/pedidoService'
-import { STATUS_ENTREGA, STATUS_PAGAMENTO } from '../constants/statusPedido'
+import { ESTADOS_ENTREGA_FINAIS, STATUS_ENTREGA, STATUS_PAGAMENTO, STATUS_PRODUCAO } from '../constants/statusPedido'
 import Sidebar from '../components/Sidebar'
 import PedidoFormModal from '../components/PedidoFormModal'
 import ConfirmModal from '../components/ConfirmModal'
@@ -33,28 +33,33 @@ function formatarValor(valor) {
   })
 }
 
-function classeEntrega(estado = '') {
+function classeProducao(estado = '') {
   const classes = {
-    Pendente: 'pendente',
-    'Em trânsito': 'em-transito',
-    Entregue: 'entregue',
-    Cancelado: 'cancelado',
+    'A fazer': 'a-fazer',
+    Fazendo: 'fazendo',
+    Feito: 'feito',
   }
-  return classes[estado] || 'pendente'
+  return classes[estado] || 'sem-status'
 }
 
 function classePagamento(estado = '') {
   const classes = {
     Pago: 'pago',
+    Adiantado: 'adiantado',
+    'A pagar': 'nao-pago',
     Pendente: 'nao-pago',
     Cancelado: 'cancelado',
   }
   return classes[estado] || 'nao-pago'
 }
 
+function idStatus(status) {
+  return status?.id ? String(status.id) : ''
+}
+
 function pedidoEhValidoParaLista(pedido) {
   if (!pedido) return false
-  if (pedido.entrega?.estado === 'Entregue') return false
+  if (ESTADOS_ENTREGA_FINAIS.includes(pedido.entrega?.estado)) return false
   if (!pedido.dataPedido) return false
 
   const dataPedido = new Date(pedido.dataPedido)
@@ -84,6 +89,7 @@ function PedidosList() {
   const [erroCancelamento, setErroCancelamento] = useState(null)
   const [pagamentoId, setPagamentoId] = useState('')
   const [entregaId, setEntregaId] = useState('')
+  const [producaoId, setProducaoId] = useState('')
   const [salvandoStatus, setSalvandoStatus] = useState(false)
   const [erroStatus, setErroStatus] = useState('')
   const requisicaoStatus = useRef(0)
@@ -116,6 +122,7 @@ function PedidosList() {
         setPedidoSelecionado(primeiroPedido)
         setPagamentoId(primeiroPedido?.pagamento?.id ? String(primeiroPedido.pagamento.id) : '')
         setEntregaId(primeiroPedido?.entrega?.id ? String(primeiroPedido.entrega.id) : '')
+        setProducaoId(idStatus(primeiroPedido?.producao))
         setErroStatus('')
       })
       .catch((error) => {
@@ -156,6 +163,7 @@ function PedidosList() {
     setPedidoSelecionado(null)
     setPagamentoId('')
     setEntregaId('')
+    setProducaoId('')
     setErroStatus('')
     requisicaoStatus.current += 1
     setPaginaAtual(0)
@@ -172,6 +180,7 @@ function PedidosList() {
     setPedidoSelecionado(null)
     setPagamentoId('')
     setEntregaId('')
+    setProducaoId('')
     setErroStatus('')
     requisicaoStatus.current += 1
     setPaginaAtual(0)
@@ -229,6 +238,7 @@ function PedidosList() {
       setPedidoSelecionado(null)
       setPagamentoId('')
       setEntregaId('')
+      setProducaoId('')
       setErroStatus('')
       setMensagemSucesso('Pedido cancelado com sucesso.')
       setCarregando(true)
@@ -240,6 +250,7 @@ function PedidosList() {
         setPedidoSelecionado(null)
         setPagamentoId('')
         setEntregaId('')
+        setProducaoId('')
         setErroStatus('')
         setAvisoCadastro('O pedido não foi encontrado. A lista foi atualizada.')
         setCarregando(true)
@@ -257,6 +268,7 @@ function PedidosList() {
     setPedidoSelecionado(pedido)
     setPagamentoId(pedido.pagamento?.id ? String(pedido.pagamento.id) : '')
     setEntregaId(pedido.entrega?.id ? String(pedido.entrega.id) : '')
+    setProducaoId(idStatus(pedido.producao))
     setErroStatus('')
     setMensagemSucesso('')
   }
@@ -276,6 +288,7 @@ function PedidosList() {
       const pedidoAtualizado = await atualizarStatusPedido(pedidoId, {
         pagamentoId: Number(pagamentoId),
         entregaId: Number(entregaId),
+        ...(producaoId ? { producaoId: Number(producaoId) } : {}),
       })
 
       if (requisicaoAtual !== requisicaoStatus.current) return
@@ -285,6 +298,7 @@ function PedidosList() {
       setPedidoSelecionado(pedidoAtualizado)
       setPagamentoId(String(pedidoAtualizado.pagamento.id))
       setEntregaId(String(pedidoAtualizado.entrega.id))
+      setProducaoId(idStatus(pedidoAtualizado.producao))
       setMensagemSucesso('Status do pedido atualizado com sucesso.')
     } catch (error) {
       if (requisicaoAtual === requisicaoStatus.current) setErroStatus(error.message)
@@ -316,6 +330,7 @@ function PedidosList() {
   const statusFoiAlterado = pedidoSelecionado && (
     Number(pagamentoId) !== pedidoSelecionado.pagamento?.id
     || Number(entregaId) !== pedidoSelecionado.entrega?.id
+    || (producaoId !== '' && Number(producaoId) !== pedidoSelecionado.producao?.id)
   )
 
   return (
@@ -344,8 +359,8 @@ function PedidosList() {
             )}
             <div className='pagamento-legenda' aria-label='Legenda de pagamento'>
               <span><i className='pagamento-ponto pago' /> Pago</span>
-              <span><i className='pagamento-ponto nao-pago' /> Pendente</span>
-              <span><i className='pagamento-ponto cancelado' /> Cancelado</span>
+              <span><i className='pagamento-ponto adiantado' /> Adiantado</span>
+              <span><i className='pagamento-ponto nao-pago' /> A pagar</span>
             </div>
           </div>
         </header>
@@ -366,11 +381,12 @@ function PedidosList() {
                 <table className='pedidos-tabela'>
                   <thead>
                     <tr>
-                      <th>Pedido</th>
+                      <th>Nº</th>
                       <th>Produto</th>
-                      <th>Status</th>
-                      <th>Data</th>
+                      <th>Data de entrega</th>
+                      <th>Pedido</th>
                       <th>Pagamento</th>
+                      <th>Entrega</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -389,19 +405,20 @@ function PedidosList() {
                       >
                         <td>Nº {pedido.id || indice + 1}</td>
                         <td>{pedido.produto}</td>
+                        <td>{formatarDataExibicao(pedido.dataPedido)}</td>
                         <td>
-                          <span className={`status-pedido ${classeEntrega(pedido.entrega?.estado)}`}>
-                            {pedido.entrega?.estado || 'Pendente'}
+                          <span className={`status-pedido ${classeProducao(pedido.producao?.estado)}`}>
+                            {pedido.producao?.estado || '-'}
                           </span>
                         </td>
-                        <td>{formatarDataExibicao(pedido.dataPedido)}</td>
                         <td className='pagamento-celula'>
                           <span
                             className={`pagamento-ponto ${classePagamento(pedido.pagamento?.estado)}`}
-                            title={pedido.pagamento?.estado || 'Pendente'}
+                            title={pedido.pagamento?.estado || '-'}
                           />
-                          <span>{pedido.pagamento?.estado || 'Pendente'}</span>
+                          <span>{pedido.pagamento?.estado || '-'}</span>
                         </td>
+                        <td>{pedido.entrega?.estado || '-'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -480,7 +497,8 @@ function PedidosList() {
                 <div><span>Valor</span><strong>{formatarValor(pedidoSelecionado.valor)}</strong></div>
                 <div><span>Cliente</span><strong>{pedidoSelecionado.cliente?.nome || '-'}</strong></div>
                 <div><span>Pagamento</span><strong>{pedidoSelecionado.pagamento?.estado || '-'}</strong></div>
-                <div><span>Andamento</span><strong>{pedidoSelecionado.entrega?.estado || '-'}</strong></div>
+                <div><span>Pedido</span><strong>{pedidoSelecionado.producao?.estado || '-'}</strong></div>
+                <div><span>Entrega</span><strong>{pedidoSelecionado.entrega?.estado || '-'}</strong></div>
                 <div className='detalhe-largo'><span>Descrição</span><strong>{pedidoSelecionado.descricao || '-'}</strong></div>
                 <div className='detalhe-largo'><span>Endereço</span><strong>{enderecoFormatado}</strong></div>
               </div>
@@ -500,7 +518,17 @@ function PedidosList() {
                   </label>
 
                   <label>
-                    Andamento
+                    Pedido
+                    <select value={producaoId} onChange={(event) => setProducaoId(event.target.value)} disabled={salvandoStatus}>
+                      {producaoId === '' && <option value=''>-</option>}
+                      {STATUS_PRODUCAO.map((status) => (
+                        <option key={status.id} value={status.id}>{status.estado}</option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    Entrega
                     <select value={entregaId} onChange={(event) => setEntregaId(event.target.value)} disabled={salvandoStatus}>
                       {STATUS_ENTREGA.map((status) => (
                         <option key={status.id} value={status.id}>{status.estado}</option>

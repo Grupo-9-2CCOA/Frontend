@@ -118,6 +118,7 @@
 
 .pagamento-ponto.pago { background: #25bd69; }
 .pagamento-ponto.nao-pago { background: #f04452; }
+.pagamento-ponto.adiantado { background: #f2b705; }
 .pagamento-ponto.cancelado { background: #9b8d91; }
 
 .pedidos-tabela-painel,
@@ -214,6 +215,10 @@
 .status-pedido.em-transito { color: #174ea6; background: #dceaff; }
 .status-pedido.entregue { color: #14723d; background: #d9f8e5; }
 .status-pedido.cancelado { color: #a51d2d; background: #ffdfe2; }
+.status-pedido.a-fazer { color: #a51d2d; background: #ffdfe2; }
+.status-pedido.fazendo { color: #8b5d00; background: #fff3bd; }
+.status-pedido.feito { color: #14723d; background: #d9f8e5; }
+.status-pedido.sem-status { color: #5f5458; background: #efeaeb; }
 
 .pedidos-mensagem {
   display: flex;
@@ -431,7 +436,7 @@
 
 .status-rapido-campos {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 1fr 1fr 1fr auto;
   align-items: end;
   gap: 12px;
 }
