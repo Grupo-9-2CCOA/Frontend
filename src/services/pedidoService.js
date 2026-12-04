@@ -40,11 +40,19 @@ function paginaVazia(pagina, tamanho) {
   }
 }
 
-export async function listarPedidos(pagina = 0, tamanho = TAMANHO_PAGINA_PADRAO) {
-  const parametros = new URLSearchParams({
+function adicionarFiltros(parametros, filtros = {}) {
+  if (filtros.situacao) parametros.set('situacao', filtros.situacao)
+  if (filtros.producaoId) parametros.set('producaoId', String(filtros.producaoId))
+  if (filtros.pagamentoId) parametros.set('pagamentoId', String(filtros.pagamentoId))
+  if (filtros.situacao === 'FINALIZADOS') parametros.set('sort', 'dataPedido,desc')
+  return parametros
+}
+
+export async function listarPedidos(pagina = 0, tamanho = TAMANHO_PAGINA_PADRAO, filtros = {}) {
+  const parametros = adicionarFiltros(new URLSearchParams({
     page: String(pagina),
     size: String(tamanho),
-  })
+  }), filtros)
 
   const resposta = await fetch(`${BASE}/pedidos?${parametros}`, {
     credentials: 'include',
@@ -58,13 +66,13 @@ export async function listarPedidos(pagina = 0, tamanho = TAMANHO_PAGINA_PADRAO)
   throw erro
 }
 
-export async function listarPedidosPorData(data, pagina = 0, tamanho = TAMANHO_PAGINA_PADRAO) {
-  const parametros = new URLSearchParams({
+export async function listarPedidosPorData(data, pagina = 0, tamanho = TAMANHO_PAGINA_PADRAO, filtros = {}) {
+  const parametros = adicionarFiltros(new URLSearchParams({
     dataInicio: `${data}T00:00:00`,
     dataFim: `${data}T23:59:59`,
     page: String(pagina),
     size: String(tamanho),
-  })
+  }), filtros)
 
   const resposta = await fetch(`${BASE}/pedidos/listarData?${parametros}`, {
     credentials: 'include',

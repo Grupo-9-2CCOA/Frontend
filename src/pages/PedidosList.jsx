@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { atualizarStatusPedido, cancelarPedido, listarPedidos, listarPedidosPorData } from '../services/pedidoService'
-import { ESTADOS_ENTREGA_FINAIS, STATUS_ENTREGA, STATUS_PAGAMENTO, STATUS_PRODUCAO } from '../constants/statusPedido'
+import { ESTADOS_ENTREGA_FINAIS, SITUACOES_PEDIDO, STATUS_ENTREGA, STATUS_PAGAMENTO, STATUS_PRODUCAO } from '../constants/statusPedido'
 import Sidebar from '../components/Sidebar'
 import PedidoFormModal from '../components/PedidoFormModal'
 import ConfirmModal from '../components/ConfirmModal'
@@ -73,6 +73,9 @@ function PedidosList() {
   const [mensagemSucesso, setMensagemSucesso] = useState('')
   const [avisoCadastro, setAvisoCadastro] = useState('')
   const [atualizacaoLista, setAtualizacaoLista] = useState(0)
+  const [filtroSituacao, setFiltroSituacao] = useState('EM_ABERTO')
+  const [filtroProducao, setFiltroProducao] = useState('')
+  const [filtroPagamento, setFiltroPagamento] = useState('')
   const [confirmacaoCancelamentoAberta, setConfirmacaoCancelamentoAberta] = useState(false)
   const [cancelando, setCancelando] = useState(false)
   const [erroCancelamento, setErroCancelamento] = useState(null)
@@ -86,9 +89,14 @@ function PedidosList() {
   useEffect(() => {
     let requisicaoAtiva = true
 
+    const filtros = {
+      situacao: filtroSituacao,
+      producaoId: filtroProducao,
+      pagamentoId: filtroPagamento,
+    }
     const consulta = dataSelecionada
-      ? listarPedidosPorData(dataSelecionada, paginaAtual)
-      : listarPedidos(paginaAtual)
+      ? listarPedidosPorData(dataSelecionada, paginaAtual, undefined, filtros)
+      : listarPedidos(paginaAtual, undefined, filtros)
 
     consulta
       .then((resultado) => {
@@ -125,7 +133,7 @@ function PedidosList() {
     return () => {
       requisicaoAtiva = false
     }
-  }, [dataSelecionada, atualizacaoLista, paginaAtual])
+  }, [dataSelecionada, atualizacaoLista, paginaAtual, filtroSituacao, filtroProducao, filtroPagamento])
 
   const diasDoMes = useMemo(() => {
     const ano = mesExibido.getFullYear()
@@ -154,6 +162,7 @@ function PedidosList() {
     requisicaoStatus.current += 1
     setPaginaAtual(0)
     setTotalPaginas(1)
+    setFiltroSituacao('TODOS')
     setDataSelecionada(dataFormatada)
   }
 
@@ -171,7 +180,30 @@ function PedidosList() {
     requisicaoStatus.current += 1
     setPaginaAtual(0)
     setTotalPaginas(1)
+    setFiltroSituacao('EM_ABERTO')
     setDataSelecionada(null)
+  }
+
+  const alterarFiltro = (definirFiltro, valor) => {
+    setCarregando(true)
+    setErro('')
+    setMensagemSucesso('')
+    setPedidoSelecionado(null)
+    setErroStatus('')
+    requisicaoStatus.current += 1
+    setPaginaAtual(0)
+    setTotalPaginas(1)
+    definirFiltro(valor)
+  }
+
+  const situacaoPadrao = dataSelecionada ? 'TODOS' : 'EM_ABERTO'
+  const filtrosAtivos = filtroSituacao !== situacaoPadrao || filtroProducao !== '' || filtroPagamento !== ''
+
+  const limparFiltros = () => {
+    if (!filtrosAtivos) return
+    alterarFiltro(setFiltroSituacao, situacaoPadrao)
+    setFiltroProducao('')
+    setFiltroPagamento('')
   }
 
   const abrirNovoPedido = () => {
@@ -334,7 +366,11 @@ function PedidosList() {
             <p>
               {dataSelecionada
                 ? `Pedidos de ${formatarDataExibicao(`${dataSelecionada}T00:00:00`)}`
-                : 'Próximos pedidos por data de entrega'}
+                : filtroSituacao === 'FINALIZADOS'
+                  ? 'Pedidos finalizados, do mais recente ao mais antigo'
+                  : filtroSituacao === 'TODOS'
+                    ? 'Todos os pedidos por data de entrega'
+                    : 'Próximos pedidos por data de entrega'}
             </p>
           </div>
 
@@ -355,6 +391,43 @@ function PedidosList() {
           </div>
         </header>
 
+        <div className='pedidos-filtros' role='group' aria-label='Filtros de pedidos'>
+          <label>
+            Situação
+            <select value={filtroSituacao} onChange={(event) => alterarFiltro(setFiltroSituacao, event.target.value)}>
+              {SITUACOES_PEDIDO.map((situacao) => (
+                <option key={situacao.valor} value={situacao.valor}>{situacao.rotulo}</option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Pedido
+            <select value={filtroProducao} onChange={(event) => alterarFiltro(setFiltroProducao, event.target.value)}>
+              <option value=''>Todos</option>
+              {STATUS_PRODUCAO.map((status) => (
+                <option key={status.id} value={status.id}>{status.estado}</option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Pagamento
+            <select value={filtroPagamento} onChange={(event) => alterarFiltro(setFiltroPagamento, event.target.value)}>
+              <option value=''>Todos</option>
+              {STATUS_PAGAMENTO.map((status) => (
+                <option key={status.id} value={status.id}>{status.estado}</option>
+              ))}
+            </select>
+          </label>
+
+          {filtrosAtivos && (
+            <button type='button' className='btn-limpar-filtros' onClick={limparFiltros}>
+              Limpar filtros
+            </button>
+          )}
+        </div>
+
         {mensagemSucesso && <p className='pedidos-sucesso' role='status'>{mensagemSucesso}</p>}
         {avisoCadastro && <p className='pedidos-aviso' role='alert'>{avisoCadastro}</p>}
 
@@ -362,7 +435,9 @@ function PedidosList() {
           {carregando && <p className='pedidos-mensagem pedidos-mensagem-loading'>Carregando pedidos...</p>}
           {erro && <p className='pedidos-mensagem erro' role='alert'>{erro}</p>}
           {!carregando && !erro && pedidos.length === 0 && (
-            <p className='pedidos-mensagem'>Nenhum pedido a ser entregue.</p>
+            <p className='pedidos-mensagem'>
+              {filtrosAtivos ? 'Nenhum pedido encontrado com esses filtros.' : 'Nenhum pedido a ser entregue.'}
+            </p>
           )}
 
           {!carregando && !erro && pedidos.length > 0 && (
