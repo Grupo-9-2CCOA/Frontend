@@ -1,3 +1,5 @@
+import { formatarCpf, formatarTelefone } from '../utils/formatadores';
+
 export default function ClienteTable({ clientes = [], onDelete, onEdit, onOpenAddresses, onActivate, showingInactive = false }) {
   return (
     <table className='clientes-table'>
@@ -15,8 +17,8 @@ export default function ClienteTable({ clientes = [], onDelete, onEdit, onOpenAd
             <td className='client-name-cell' data-label='Nome'>
               <span>{c.nome}</span>
             </td>
-            <td data-label='Celular'>{c.telefone}</td>
-            <td data-label='CPF'>{c.cpf || '-'}</td>
+            <td data-label='Celular'>{formatarTelefone(c.telefone)}</td>
+            <td data-label='CPF'>{c.cpf ? formatarCpf(c.cpf) : '-'}</td>
             <td className='client-actions' data-label='Ações'>
               {showingInactive ? (
                 <button

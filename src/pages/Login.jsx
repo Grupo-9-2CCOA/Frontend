@@ -41,7 +41,7 @@ function Login() {
         </div>
 
         <div className='form-content'>
-          <p className='welcome-text'>Boas-Vindas</p>
+          <p className='welcome-text'>Boas-vindas</p>
           <p className='description-text'>Acesse sua conta para gerenciar a confeitaria</p>
 
           <form className='form-padding' onSubmit={handleSubmit} aria-busy={carregando}>

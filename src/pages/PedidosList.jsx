@@ -4,6 +4,7 @@ import { ESTADOS_ENTREGA_FINAIS, SITUACOES_PEDIDO, STATUS_ENTREGA, STATUS_PAGAME
 import Sidebar from '../components/Sidebar'
 import PedidoFormModal from '../components/PedidoFormModal'
 import ConfirmModal from '../components/ConfirmModal'
+import { formatarTelefone } from '../utils/formatadores'
 
 import '../App.css'
 import './PedidosList.css'
@@ -24,6 +25,28 @@ function formatarDataExibicao(dataPedido) {
   if (!dataPedido) return '-'
   const [ano, mes, dia] = dataPedido.slice(0, 10).split('-')
   return `${dia}/${mes}/${ano}`
+}
+
+function formatarHora(dataPedido) {
+  if (!dataPedido || dataPedido.length < 16) return ''
+  return dataPedido.slice(11, 16)
+}
+
+function formatarDataCurta(dataPedido) {
+  if (!dataPedido) return '-'
+  const [ano, mes, dia] = dataPedido.slice(0, 10).split('-')
+  return Number(ano) === new Date().getFullYear() ? `${dia}/${mes}` : `${dia}/${mes}/${ano.slice(2)}`
+}
+
+function formatarDataHora(dataPedido) {
+  const hora = formatarHora(dataPedido)
+  return hora ? `${formatarDataExibicao(dataPedido)} às ${hora}` : formatarDataExibicao(dataPedido)
+}
+
+function pedidoAtrasado(pedido, agora) {
+  if (!pedido?.dataPedido || ESTADOS_ENTREGA_FINAIS.includes(pedido.entrega?.estado)) return false
+  const dataEntrega = new Date(pedido.dataPedido)
+  return !Number.isNaN(dataEntrega.getTime()) && dataEntrega < agora
 }
 
 function formatarValor(valor) {
@@ -416,11 +439,6 @@ function PedidosList() {
                 Pedidos mais próximos
               </button>
             )}
-            <div className='pagamento-legenda' aria-label='Legenda de pagamento'>
-              <span><i className='pagamento-ponto pago' /> Pago</span>
-              <span><i className='pagamento-ponto adiantado' /> Adiantado</span>
-              <span><i className='pagamento-ponto nao-pago' /> A pagar</span>
-            </div>
           </div>
         </header>
 
@@ -481,6 +499,7 @@ function PedidosList() {
                     <tr>
                       <th>Nº</th>
                       <th>Produto</th>
+                      <th>Cliente</th>
                       <th>Data de entrega</th>
                       <th>Pedido</th>
                       <th>Pagamento</th>
@@ -501,22 +520,31 @@ function PedidosList() {
                         tabIndex='0'
                         aria-selected={pedidoSelecionado === pedido}
                       >
-                        <td>Nº {pedido.id || indice + 1}</td>
-                        <td>{pedido.produto}</td>
-                        <td>{formatarDataExibicao(pedido.dataPedido)}</td>
-                        <td>
+                        <td className='pedido-numero'>Nº {pedido.id || indice + 1}</td>
+                        <td className='pedido-produto' title={pedido.produto}>{pedido.produto}</td>
+                        <td className='pedido-cliente' data-rotulo='Cliente' title={pedido.cliente?.nome || ''}>{pedido.cliente?.nome || '-'}</td>
+                        <td
+                          className={`pedido-data${pedidoAtrasado(pedido, hoje) ? ' atrasado' : ''}`}
+                          data-rotulo='Entrega em'
+                          title={formatarDataHora(pedido.dataPedido)}
+                        >
+                          {formatarDataCurta(pedido.dataPedido)}
+                          {formatarHora(pedido.dataPedido) && <span className='pedido-hora'> {formatarHora(pedido.dataPedido)}</span>}
+                          {pedidoAtrasado(pedido, hoje) && <span className='etiqueta-atrasado'>Atrasado</span>}
+                        </td>
+                        <td data-rotulo='Pedido'>
                           <span className={`status-pedido ${classeProducao(pedido.producao?.estado)}`}>
                             {pedido.producao?.estado || '-'}
                           </span>
                         </td>
-                        <td className='pagamento-celula'>
+                        <td className='pagamento-celula' data-rotulo='Pagamento'>
                           <span
                             className={`pagamento-ponto ${classePagamento(pedido.pagamento?.estado)}`}
                             title={pedido.pagamento?.estado || '-'}
                           />
                           <span>{pedido.pagamento?.estado || '-'}</span>
                         </td>
-                        <td>{pedido.entrega?.estado || '-'}</td>
+                        <td data-rotulo='Entrega'>{pedido.entrega?.estado || '-'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -616,9 +644,14 @@ function PedidosList() {
                 <div><span>Produto</span><strong>{pedidoSelecionado.produto}</strong></div>
                 <div><span>Valor</span><strong>{formatarValor(pedidoSelecionado.valor)}</strong></div>
                 <div><span>Cliente</span><strong>{pedidoSelecionado.cliente?.nome || '-'}</strong></div>
-                <div><span>Pagamento</span><strong>{pedidoSelecionado.pagamento?.estado || '-'}</strong></div>
-                <div><span>Pedido</span><strong>{pedidoSelecionado.producao?.estado || '-'}</strong></div>
-                <div><span>Entrega</span><strong>{pedidoSelecionado.entrega?.estado || '-'}</strong></div>
+                <div><span>Telefone</span><strong>{pedidoSelecionado.cliente?.telefone ? formatarTelefone(pedidoSelecionado.cliente.telefone) : '-'}</strong></div>
+                <div className={`detalhe-largo${pedidoAtrasado(pedidoSelecionado, hoje) ? ' atrasado' : ''}`}>
+                  <span>Entrega em</span>
+                  <strong>
+                    {formatarDataHora(pedidoSelecionado.dataPedido)}
+                    {pedidoAtrasado(pedidoSelecionado, hoje) && <span className='etiqueta-atrasado'>Atrasado</span>}
+                  </strong>
+                </div>
                 <div className='detalhe-largo'><span>Descrição</span><strong>{pedidoSelecionado.descricao || '-'}</strong></div>
                 <div className='detalhe-largo'><span>Endereço</span><strong>{enderecoFormatado}</strong></div>
               </div>
