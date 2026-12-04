@@ -6,7 +6,6 @@ import SearchToggle from '../components/SearchToggle';
 import ConfirmModal from '../components/ConfirmModal';
 import NewClienteModal from '../components/NewClienteModal';
 import EnderecosModal from '../components/EnderecosModal';
-import { filterClientes } from '../utils/filterClientes';
 import '../App.css';
 
 export default function ClientesList() {
@@ -14,6 +13,7 @@ export default function ClientesList() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [buscaAplicada, setBuscaAplicada] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [toDelete, setToDelete] = useState(null);
   const [showingInactive, setShowingInactive] = useState(false);
@@ -26,7 +26,9 @@ export default function ClientesList() {
     setLoading(true);
     setError(null);
     try {
-      const resposta = showingInactive ? await listClientesInativos(pagina, 10) : await listClientes(pagina, 10);
+      const resposta = showingInactive
+        ? await listClientesInativos(pagina, 10, buscaAplicada)
+        : await listClientes(pagina, 10, buscaAplicada);
       if (currentRequest !== requestId.current) return;
       setClientes(resposta?.clientes || resposta?.content || []);
       setPaginaAtual(Number(resposta?.page ?? pagina));
@@ -40,7 +42,7 @@ export default function ClientesList() {
     } finally {
       if (currentRequest === requestId.current) setLoading(false);
     }
-  }, [showingInactive]);
+  }, [showingInactive, buscaAplicada]);
 
   useEffect(() => {
     // A consulta inicial controla os estados de loading, sucesso e erro.
@@ -50,6 +52,14 @@ export default function ClientesList() {
       requestId.current += 1;
     };
   }, [fetchList, paginaAtual]);
+
+  useEffect(() => {
+    const temporizador = setTimeout(() => {
+      setBuscaAplicada(searchTerm.trim());
+      setPaginaAtual(0);
+    }, 350);
+    return () => clearTimeout(temporizador);
+  }, [searchTerm]);
 
   const handleSearch = (term) => setSearchTerm(term || '');
 
@@ -93,7 +103,7 @@ export default function ClientesList() {
     }
   };
 
-  const shown = filterClientes(clientes, searchTerm);
+  const shown = clientes;
 
   const [newOpen, setNewOpen] = useState(false);
   const [modalMode, setModalMode] = useState('create');

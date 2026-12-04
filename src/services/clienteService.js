@@ -29,12 +29,13 @@ function normalizarPaginaClientes(dados) {
   };
 }
 
-export async function listClientes(pagina = 0, tamanho = TAMANHO_PAGINA_PADRAO) {
+export async function listClientes(pagina = 0, tamanho = TAMANHO_PAGINA_PADRAO, busca = '') {
   const parametros = new URLSearchParams({
     page: String(pagina),
     size: String(tamanho),
     sort: 'nome,asc',
   });
+  if (busca.trim()) parametros.set('busca', busca.trim());
 
   const res = await fetch(`${BASE}/clientes?${parametros}`, { credentials: 'include' });
   if (res.status === 204) return paginaVazia(pagina, tamanho);
@@ -43,12 +44,13 @@ export async function listClientes(pagina = 0, tamanho = TAMANHO_PAGINA_PADRAO) 
   return normalizarPaginaClientes(dados);
 }
 
-export async function listClientesInativos(pagina = 0, tamanho = TAMANHO_PAGINA_PADRAO) {
+export async function listClientesInativos(pagina = 0, tamanho = TAMANHO_PAGINA_PADRAO, busca = '') {
   const parametros = new URLSearchParams({
     page: String(pagina),
     size: String(tamanho),
     sort: 'nome,asc',
   });
+  if (busca.trim()) parametros.set('busca', busca.trim());
 
   const res = await fetch(`${BASE}/clientes/inativos?${parametros}`, { credentials: 'include' });
   if (res.status === 204) return paginaVazia(pagina, tamanho);
