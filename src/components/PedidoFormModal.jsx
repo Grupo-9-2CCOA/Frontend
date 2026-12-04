@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { listClientes, listEnderecosPorCliente } from '../services/clienteService'
 import { atualizarPedido, criarPedido } from '../services/pedidoService'
-import { ENTREGA_INICIAL, STATUS_PAGAMENTO } from '../constants/statusPedido'
+import { ENTREGA_INICIAL, PRODUCAO_INICIAL, STATUS_PAGAMENTO } from '../constants/statusPedido'
 
 import './NovoPedidoModal.css'
 
@@ -210,6 +210,7 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
       dataPedido,
       entrega: editando ? pedido.entrega : ENTREGA_INICIAL,
       pagamento,
+      producao: editando ? pedido.producao : PRODUCAO_INICIAL,
       cliente: clienteSelecionado,
       endereco: enderecoSelecionado,
     }
@@ -328,7 +329,12 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
             </label>
 
             <label>
-              Andamento
+              Pedido
+              <input value={editando ? pedido.producao?.estado || '-' : PRODUCAO_INICIAL.estado} readOnly />
+            </label>
+
+            <label>
+              Entrega
               <input value={editando ? pedido.entrega?.estado || '-' : ENTREGA_INICIAL.estado} readOnly />
             </label>
 
