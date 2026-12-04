@@ -23,3 +23,9 @@ export const ENTREGA_INICIAL = STATUS_ENTREGA[0]
 export const PRODUCAO_INICIAL = STATUS_PRODUCAO[0]
 
 export const ESTADOS_ENTREGA_FINAIS = ['Entregue', 'Retirado']
+
+export const SITUACOES_PEDIDO = [
+  { valor: 'EM_ABERTO', rotulo: 'Em aberto' },
+  { valor: 'FINALIZADOS', rotulo: 'Finalizados' },
+  { valor: 'TODOS', rotulo: 'Todos' },
+]

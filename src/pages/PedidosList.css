@@ -67,6 +67,50 @@
   background: #f3dfe4;
 }
 
+.pedidos-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pedidos-filtros label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+  color: #bc500a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pedidos-filtros select {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid rgba(122, 41, 71, 0.3);
+  border-radius: 7px;
+  background: #fffafa;
+  color: #4d341f;
+}
+
+.btn-limpar-filtros {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #7a2947;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.btn-limpar-filtros:hover {
+  background: #f3dfe4;
+}
+
 .pedidos-sucesso {
   margin-bottom: 16px;
   padding: 10px 14px;
