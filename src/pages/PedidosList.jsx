@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { atualizarStatusPedido, cancelarPedido, listarPedidos, listarPedidosPorData } from '../services/pedidoService'
-import { ESTADOS_ENTREGA_FINAIS, STATUS_ENTREGA, STATUS_PAGAMENTO, STATUS_PRODUCAO } from '../constants/statusPedido'
+import { STATUS_ENTREGA, STATUS_PAGAMENTO, STATUS_PRODUCAO } from '../constants/statusPedido'
 import Sidebar from '../components/Sidebar'
 import PedidoFormModal from '../components/PedidoFormModal'
 import ConfirmModal from '../components/ConfirmModal'
@@ -57,17 +57,6 @@ function idStatus(status) {
   return status?.id ? String(status.id) : ''
 }
 
-function pedidoEhValidoParaLista(pedido) {
-  if (!pedido) return false
-  if (ESTADOS_ENTREGA_FINAIS.includes(pedido.entrega?.estado)) return false
-  if (!pedido.dataPedido) return false
-
-  const dataPedido = new Date(pedido.dataPedido)
-  if (Number.isNaN(dataPedido.getTime())) return false
-
-  return true
-}
-
 function PedidosList() {
   const hoje = useMemo(() => new Date(), [])
   const [dataSelecionada, setDataSelecionada] = useState(null)
@@ -105,10 +94,7 @@ function PedidosList() {
       .then((resultado) => {
         if (!requisicaoAtiva) return
 
-        const pedidosOriginais = Array.isArray(resultado?.pedidos) ? resultado.pedidos : []
-        const pedidosExibidos = dataSelecionada
-          ? pedidosOriginais
-          : pedidosOriginais.filter((pedido) => pedidoEhValidoParaLista(pedido))
+        const pedidosExibidos = Array.isArray(resultado?.pedidos) ? resultado.pedidos : []
         const quantidadePorPagina = Number(resultado?.tamanhoPagina ?? resultado?.size ?? 10)
         const totalPaginasResposta = Number(resultado?.totalPaginas ?? resultado?.totalPages ?? 1)
         const totalPaginasValida = Number.isFinite(totalPaginasResposta) && totalPaginasResposta > 0
