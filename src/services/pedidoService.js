@@ -86,6 +86,28 @@ export async function listarPedidosPorData(data, pagina = 0, tamanho = TAMANHO_P
   throw erro
 }
 
+export async function listarPedidosDoMes(ano, mes) {
+  const ultimoDia = new Date(ano, mes + 1, 0).getDate()
+  const mesFormatado = String(mes + 1).padStart(2, '0')
+  const parametros = new URLSearchParams({
+    dataInicio: `${ano}-${mesFormatado}-01T00:00:00`,
+    dataFim: `${ano}-${mesFormatado}-${String(ultimoDia).padStart(2, '0')}T23:59:59`,
+    page: '0',
+    size: '500',
+  })
+
+  const resposta = await fetch(`${BASE}/pedidos/listarData?${parametros}`, {
+    credentials: 'include',
+  })
+
+  if (resposta.status === 204) return []
+  if (resposta.ok) return normalizarPaginaPedidos(await resposta.json()).pedidos
+
+  const erro = new Error('Não foi possível carregar os pedidos do mês.')
+  erro.status = resposta.status
+  throw erro
+}
+
 export async function buscarPedidoPorId(id) {
   const resposta = await fetch(`${BASE}/pedidos/${id}`, {
     credentials: 'include',
