@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { atualizarStatusPedido, cancelarPedido, listarPedidos, listarPedidosPorData } from '../services/pedidoService'
+import { atualizarStatusPedido, cancelarPedido, listarPedidos, listarPedidosDoMes, listarPedidosPorData } from '../services/pedidoService'
 import { ESTADOS_ENTREGA_FINAIS, SITUACOES_PEDIDO, STATUS_ENTREGA, STATUS_PAGAMENTO, STATUS_PRODUCAO } from '../constants/statusPedido'
 import Sidebar from '../components/Sidebar'
 import PedidoFormModal from '../components/PedidoFormModal'
@@ -57,6 +57,26 @@ function idStatus(status) {
   return status?.id ? String(status.id) : ''
 }
 
+function resumirPedidosPorDia(pedidos) {
+  return pedidos.reduce((resumo, pedido) => {
+    const dia = pedido?.dataPedido?.slice(0, 10)
+    if (!dia) return resumo
+    const atual = resumo[dia] || { total: 0, emAberto: 0 }
+    atual.total += 1
+    if (!ESTADOS_ENTREGA_FINAIS.includes(pedido.entrega?.estado)) atual.emAberto += 1
+    resumo[dia] = atual
+    return resumo
+  }, {})
+}
+
+function descreverDia(info) {
+  if (!info) return 'sem pedidos'
+  const total = `${info.total} ${info.total === 1 ? 'pedido' : 'pedidos'}`
+  if (info.emAberto === info.total) return total
+  if (info.emAberto === 0) return `${total}, todos finalizados`
+  return `${total}, ${info.emAberto} em aberto`
+}
+
 function PedidosList() {
   const hoje = useMemo(() => new Date(), [])
   const [dataSelecionada, setDataSelecionada] = useState(null)
@@ -73,6 +93,8 @@ function PedidosList() {
   const [mensagemSucesso, setMensagemSucesso] = useState('')
   const [avisoCadastro, setAvisoCadastro] = useState('')
   const [atualizacaoLista, setAtualizacaoLista] = useState(0)
+  const [pedidosPorDia, setPedidosPorDia] = useState({})
+  const [versaoCalendario, setVersaoCalendario] = useState(0)
   const [filtroSituacao, setFiltroSituacao] = useState('EM_ABERTO')
   const [filtroProducao, setFiltroProducao] = useState('')
   const [filtroPagamento, setFiltroPagamento] = useState('')
@@ -134,6 +156,16 @@ function PedidosList() {
       requisicaoAtiva = false
     }
   }, [dataSelecionada, atualizacaoLista, paginaAtual, filtroSituacao, filtroProducao, filtroPagamento])
+
+  useEffect(() => {
+    let ativo = true
+    listarPedidosDoMes(mesExibido.getFullYear(), mesExibido.getMonth())
+      .then((pedidosDoMes) => { if (ativo) setPedidosPorDia(resumirPedidosPorDia(pedidosDoMes)) })
+      .catch(() => { if (ativo) setPedidosPorDia({}) })
+    return () => { ativo = false }
+  }, [mesExibido, atualizacaoLista, versaoCalendario])
+
+  const hojeFormatado = formatarDataApi(hoje)
 
   const diasDoMes = useMemo(() => {
     const ano = mesExibido.getFullYear()
@@ -318,6 +350,7 @@ function PedidosList() {
       setEntregaId(String(pedidoAtualizado.entrega.id))
       setProducaoId(idStatus(pedidoAtualizado.producao))
       setMensagemSucesso('Status do pedido atualizado com sucesso.')
+      setVersaoCalendario((valorAtual) => valorAtual + 1)
     } catch (error) {
       if (requisicaoAtual === requisicaoStatus.current) setErroStatus(error.message)
     } finally {
@@ -525,18 +558,40 @@ function PedidosList() {
             </div>
 
             <div className='calendario-dias'>
-              {diasDoMes.map((dia, indice) => dia ? (
-                <button
-                  type='button'
-                  key={dia}
-                  className={dataSelecionada === formatarDataApi(new Date(mesExibido.getFullYear(), mesExibido.getMonth(), dia)) ? 'selecionado' : ''}
-                  onClick={() => selecionarData(dia)}
-                  aria-pressed={dataSelecionada === formatarDataApi(new Date(mesExibido.getFullYear(), mesExibido.getMonth(), dia))}
-                  aria-label={`${dia} de ${MESES[mesExibido.getMonth()]} de ${mesExibido.getFullYear()}`}
-                >
-                  {dia}
-                </button>
-              ) : <span key={`espaco-${indice}`} />)}
+              {diasDoMes.map((dia, indice) => {
+                if (!dia) return <span key={`espaco-${indice}`} />
+                const dataDia = formatarDataApi(new Date(mesExibido.getFullYear(), mesExibido.getMonth(), dia))
+                const info = pedidosPorDia[dataDia]
+                const classes = [
+                  dataSelecionada === dataDia ? 'selecionado' : '',
+                  dataDia === hojeFormatado ? 'hoje' : '',
+                  info ? 'tem-pedido' : '',
+                ].filter(Boolean).join(' ')
+                return (
+                  <button
+                    type='button'
+                    key={dia}
+                    className={classes}
+                    onClick={() => selecionarData(dia)}
+                    aria-pressed={dataSelecionada === dataDia}
+                    aria-label={`${dia} de ${MESES[mesExibido.getMonth()]} de ${mesExibido.getFullYear()}, ${descreverDia(info)}`}
+                    title={info ? descreverDia(info) : undefined}
+                  >
+                    {dia}
+                    {info && (
+                      <span className={`calendario-marcador ${info.emAberto > 0 ? 'aberto' : 'finalizado'}`} aria-hidden='true'>
+                        {info.total}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className='calendario-legenda' aria-hidden='true'>
+              <span><i className='calendario-marcador aberto legenda-ponto' /> Dia com pedido em aberto</span>
+              <span><i className='calendario-marcador finalizado legenda-ponto' /> Dia só com pedidos finalizados</span>
+              <span className='calendario-legenda-nota'>O número em cada dia é a quantidade de pedidos.</span>
             </div>
           </section>
 
