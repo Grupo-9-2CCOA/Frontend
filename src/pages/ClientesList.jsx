@@ -132,7 +132,7 @@ export default function ClientesList() {
 
       <main className='clientes-main'>
         <div className='clientes-header'>
-          <h1 className='page-title clientes-title'>{showingInactive ? 'Clientes Inativos' : 'Gerenciamento de Clientes'}</h1>
+          <h1 className='page-title clientes-title'>{showingInactive ? 'Clientes inativos' : 'Clientes'}</h1>
           <div className='clientes-header-actions'>
             <button type='button' className='btn-link' onClick={toggleInactive} disabled={loading}>
               {showingInactive ? 'Ver clientes ativos' : 'Ver clientes inativos'}
@@ -144,7 +144,7 @@ export default function ClientesList() {
         <div className='clientes-panel' aria-busy={loading}>
           <div className='clientes-toolbar'>
             <div className='clientes-toolbar-spacer' />
-            <SearchToggle onSearch={handleSearch} />
+            <SearchToggle value={searchTerm} onSearch={handleSearch} />
           </div>
 
           {loading && <p className='clientes-status clientes-status-loading'>Carregando...</p>}

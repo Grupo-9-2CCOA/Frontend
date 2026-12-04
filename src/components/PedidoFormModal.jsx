@@ -328,16 +328,6 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
               />
             </label>
 
-            <label>
-              Pedido
-              <input value={editando ? pedido.producao?.estado || '-' : PRODUCAO_INICIAL.estado} readOnly />
-            </label>
-
-            <label>
-              Entrega
-              <input value={editando ? pedido.entrega?.estado || '-' : ENTREGA_INICIAL.estado} readOnly />
-            </label>
-
             <label className='pedido-modal-descricao'>
               <span>Descrição<span className='campo-obrigatorio' aria-hidden='true'>*</span></span>
               <textarea value={descricao} onChange={(event) => setDescricao(event.target.value)} maxLength='200' required />
