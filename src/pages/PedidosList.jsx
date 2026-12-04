@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { atualizarStatusPedido, cancelarPedido, listarPedidos, listarPedidosPorData } from '../services/pedidoService'
-import { STATUS_ENTREGA, STATUS_PAGAMENTO, STATUS_PRODUCAO } from '../constants/statusPedido'
+import { ESTADOS_ENTREGA_FINAIS, STATUS_ENTREGA, STATUS_PAGAMENTO, STATUS_PRODUCAO } from '../constants/statusPedido'
 import Sidebar from '../components/Sidebar'
 import PedidoFormModal from '../components/PedidoFormModal'
 import ConfirmModal from '../components/ConfirmModal'
@@ -318,6 +318,10 @@ function PedidosList() {
     || Number(entregaId) !== pedidoSelecionado.entrega?.id
     || (producaoId !== '' && Number(producaoId) !== pedidoSelecionado.producao?.id)
   )
+  const pedidoFinalizado = ESTADOS_ENTREGA_FINAIS.includes(pedidoSelecionado?.entrega?.estado)
+  const entregaEscolhida = STATUS_ENTREGA.find((status) => status.id === Number(entregaId))
+  const vaiFinalizar = !pedidoFinalizado && statusFoiAlterado
+    && ESTADOS_ENTREGA_FINAIS.includes(entregaEscolhida?.estado)
 
   return (
     <div className='page-layout pedidos-page'>
@@ -490,7 +494,34 @@ function PedidosList() {
               </div>
             )}
 
-            {pedidoSelecionado && (
+            {pedidoSelecionado && pedidoFinalizado && (
+              <div className='status-rapido'>
+                <p className='status-finalizado' role='status'>
+                  <span className='material-symbols-outlined' aria-hidden='true'>lock</span>
+                  <span>
+                    <strong>Pedido finalizado ({pedidoSelecionado.entrega.estado.toLowerCase()}).</strong>
+                    {' '}Só o pagamento ainda pode ser alterado.
+                  </span>
+                </p>
+                <div className='status-rapido-campos somente-pagamento'>
+                  <label>
+                    Pagamento
+                    <select value={pagamentoId} onChange={(event) => setPagamentoId(event.target.value)} disabled={salvandoStatus}>
+                      {STATUS_PAGAMENTO.map((status) => (
+                        <option key={status.id} value={status.id}>{status.estado}</option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <button type='button' onClick={salvarStatus} disabled={!statusFoiAlterado || salvandoStatus}>
+                    {salvandoStatus ? 'Atualizando...' : 'Atualizar pagamento'}
+                  </button>
+                </div>
+                {erroStatus && <p className='status-rapido-erro' role='alert'>{erroStatus}</p>}
+              </div>
+            )}
+
+            {pedidoSelecionado && !pedidoFinalizado && (
               <div className='status-rapido'>
                 <h3>Atualizar status</h3>
                 <div className='status-rapido-campos'>
@@ -523,9 +554,18 @@ function PedidosList() {
                   </label>
 
                   <button type='button' onClick={salvarStatus} disabled={!statusFoiAlterado || salvandoStatus}>
-                    {salvandoStatus ? 'Atualizando...' : 'Atualizar status'}
+                    {salvandoStatus ? 'Atualizando...' : vaiFinalizar ? 'Salvar e finalizar' : 'Atualizar status'}
                   </button>
                 </div>
+                {vaiFinalizar && (
+                  <p className='status-aviso-final' role='status'>
+                    <span className='material-symbols-outlined' aria-hidden='true'>warning</span>
+                    <span>
+                      Marcar como <strong>{entregaEscolhida.estado.toLowerCase()}</strong> finaliza o pedido.
+                      {' '}O pedido passa para <strong>feito</strong> e, depois de salvo, só o pagamento poderá ser alterado.
+                    </span>
+                  </p>
+                )}
                 {erroStatus && <p className='status-rapido-erro' role='alert'>{erroStatus}</p>}
               </div>
             )}

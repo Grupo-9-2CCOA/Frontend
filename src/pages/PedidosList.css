@@ -481,6 +481,46 @@
   font-size: 12px;
 }
 
+.status-rapido-campos.somente-pagamento {
+  grid-template-columns: minmax(0, 240px) auto;
+  justify-content: start;
+}
+
+.status-aviso-final,
+.status-finalizado {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.status-aviso-final .material-symbols-outlined,
+.status-finalizado .material-symbols-outlined {
+  flex: none;
+  font-size: 20px;
+  line-height: 1.05;
+}
+
+.status-aviso-final {
+  background: #fff6dd;
+  color: #5c4300;
+  box-shadow: inset 3px 0 0 #b98a00;
+}
+
+.status-finalizado {
+  margin: 0 0 12px;
+  background: #fbeff3;
+  color: #4d341f;
+}
+
+.status-finalizado .material-symbols-outlined {
+  color: #7a2947;
+}
+
 @media (max-width: 1000px) {
   .pedidos-inferior {
     grid-template-columns: 1fr;
@@ -534,7 +574,8 @@
     width: 100%;
   }
 
-  .status-rapido-campos {
+  .status-rapido-campos,
+  .status-rapido-campos.somente-pagamento {
     grid-template-columns: 1fr;
   }
 
