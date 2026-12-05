@@ -10,7 +10,6 @@ export default function EditEnderecoModal({ open, endereco, onClose, onUpdated }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // helper to extract a numeric id from common fields
   const extractId = (en) => {
     if (!en) return undefined;
     const candidates = [en.id, en.enderecoId, en.idEndereco, en.codigo, en._id];
@@ -22,7 +21,6 @@ export default function EditEnderecoModal({ open, endereco, onClose, onUpdated }
 
   useEffect(() => {
     if (open && endereco) {
-      // Sincroniza o formulário ao abrir o modal com outro endereço.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setLogradouro(endereco.logradouro || '');
       setNumero(endereco.numero || '');
@@ -60,7 +58,6 @@ export default function EditEnderecoModal({ open, endereco, onClose, onUpdated }
       return;
     }
 
-    // tenta extrair id a partir de diferentes campos possíveis
     const enderecoIdRaw = extractId(endereco);
     if (enderecoIdRaw === undefined) {
       setError({ message: 'ID do endereço ausente. Não é possível atualizar.' });

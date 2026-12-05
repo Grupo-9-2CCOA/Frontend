@@ -40,9 +40,7 @@ export async function trocarSenha(senha, confirmarSenha) {
     } else if (mensagemCampo) {
       mensagem = mensagemCampo
     }
-  } catch {
-    // Mantém a mensagem padrão quando o backend não retorna JSON.
-  }
+  } catch {}
 
   const erro = new Error(mensagem)
   erro.status = resposta.status

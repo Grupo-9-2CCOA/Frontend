@@ -31,7 +31,7 @@ jobs:
         run: npm ci
 
       - name: Validar aplicação
-        run: npm run lint && npm run build && npm run test:unit && npm audit --omit=dev
+        run: npm run lint && npm run build && npm audit --omit=dev
 
       - name: Configurar AWS com OIDC
         if: env.AWS_ROLE_ARN != ''

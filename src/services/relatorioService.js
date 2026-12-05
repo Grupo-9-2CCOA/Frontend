@@ -17,9 +17,7 @@ async function buscarRelatorio(caminho, filtros) {
   try {
     const corpo = await resposta.json()
     mensagem = corpo.mensagem || corpo.message || (typeof corpo === 'string' ? corpo : mensagem)
-  } catch {
-    /** Mantém a mensagem padrão quando o backend não retorna JSON. */
-  }
+  } catch {}
 
   const erro = new Error(mensagem)
   erro.status = resposta.status

@@ -45,7 +45,6 @@ export default function ClientesList() {
   }, [showingInactive, buscaAplicada]);
 
   useEffect(() => {
-    // A consulta inicial controla os estados de loading, sucesso e erro.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchList(paginaAtual);
     return () => {

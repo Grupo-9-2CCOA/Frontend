@@ -119,9 +119,7 @@ export async function buscarPedidoPorId(id) {
   try {
     const corpo = await resposta.json()
     mensagem = corpo.mensagem || corpo.message || mensagem
-  } catch {
-    // Mantém a mensagem padrão quando o backend não retorna JSON.
-  }
+  } catch {}
 
   const erro = new Error(mensagem)
   erro.status = resposta.status
@@ -142,9 +140,7 @@ export async function criarPedido(payload) {
   try {
     const corpo = await resposta.json()
     mensagem = corpo.mensagem || corpo.message || mensagem
-  } catch {
-    // Mantém a mensagem padrão quando o backend não retorna JSON.
-  }
+  } catch {}
 
   const erro = new Error(mensagem)
   erro.status = resposta.status
@@ -167,9 +163,7 @@ export async function cancelarPedido(id) {
   try {
     const corpo = await resposta.json()
     mensagem = corpo.mensagem || corpo.message || mensagem
-  } catch {
-    // Mantém a mensagem padrão quando o backend não retorna JSON.
-  }
+  } catch {}
 
   const erro = new Error(mensagem)
   erro.status = resposta.status
@@ -190,9 +184,7 @@ export async function atualizarStatusPedido(id, status) {
   try {
     const corpo = await resposta.json()
     mensagem = corpo.mensagem || corpo.message || mensagem
-  } catch {
-    // Mantém a mensagem padrão quando o backend não retorna JSON.
-  }
+  } catch {}
 
   const erro = new Error(mensagem)
   erro.status = resposta.status
@@ -213,9 +205,7 @@ export async function atualizarPedido(id, payload) {
   try {
     const corpo = await resposta.json()
     mensagem = corpo.mensagem || corpo.message || mensagem
-  } catch {
-    // Mantém a mensagem padrão quando o backend não retorna JSON.
-  }
+  } catch {}
 
   const erro = new Error(mensagem)
   erro.status = resposta.status
