@@ -59,17 +59,6 @@ export async function listClientesInativos(pagina = 0, tamanho = TAMANHO_PAGINA_
   return normalizarPaginaClientes(dados);
 }
 
-export async function getCliente(id) {
-  const res = await fetch(`${BASE}/clientes/${id}`, { credentials: 'include' });
-  if (res.status === 404) {
-    const err = new Error('Cliente não encontrado');
-    err.status = 404;
-    throw err;
-  }
-  if (!res.ok) throw new Error(`Erro ao buscar cliente: ${res.status}`);
-  return res.json();
-}
-
 export async function createCliente(payload) {
   const res = await fetch(`${BASE}/clientes`, {
     method: 'POST',
@@ -100,7 +89,6 @@ function _normalizeEndereco(en) {
   const candidates = [en.id, en.enderecoId, en.idEndereco, en.codigo, en._id];
   for (const c of candidates) {
     if (c !== undefined && c !== null && c !== '') {
-      // preserve numeric typing when possible
       const num = Number(c);
       if (Number.isFinite(num)) {
         return { ...en, id: num };
@@ -140,19 +128,15 @@ export async function createEndereco(clienteId, payload) {
     return _normalizeEndereco(created);
   }
   if (res.status === 400) {
-    // Try to parse structured validation error from backend
     let parsed = null;
     try {
       parsed = await res.json();
-    } catch {
-      // fallback to text
-    }
+    } catch {}
 
     const err = new Error('Dados inválidos');
     err.status = 400;
 
     if (parsed && Array.isArray(parsed.errors)) {
-      // build fieldErrors: { field, messages: [] }
       const fieldMap = {};
       parsed.errors.forEach((it) => {
         const field = it.field || (it.arguments && it.arguments[0] && it.arguments[0].defaultMessage) || 'campo';
@@ -164,13 +148,10 @@ export async function createEndereco(clienteId, payload) {
     } else if (parsed && parsed.message) {
       err.message = parsed.message;
     } else {
-      // fallback to raw text
       try {
         const text = await res.text();
         if (text) err.message = text;
-      } catch {
-        // Mantém a mensagem padrão quando a resposta não possui texto.
-      }
+      } catch {}
     }
 
     throw err;
@@ -233,13 +214,10 @@ export async function updateEndereco(enderecoId, payload) {
   if (res.status === 200) return res.json();
 
   if (res.status === 400) {
-    // Try to parse structured validation error from backend
     let parsed = null;
     try {
       parsed = await res.json();
-    } catch {
-      // fallback to text
-    }
+    } catch {}
 
     const err = new Error('Dados inválidos');
     err.status = 400;
@@ -259,9 +237,7 @@ export async function updateEndereco(enderecoId, payload) {
       try {
         const text = await res.text();
         if (text) err.message = text;
-      } catch {
-        // Mantém a mensagem padrão quando a resposta não possui texto.
-      }
+      } catch {}
     }
 
     throw err;
@@ -295,9 +271,7 @@ export async function deleteEndereco(id) {
   let parsed = null;
   try {
     parsed = await res.json();
-  } catch {
-    // ignore non-JSON responses
-  }
+  } catch {}
 
   if (res.status === 404) {
     const err = new Error(parsed?.mensagem || 'Endereço não encontrado');

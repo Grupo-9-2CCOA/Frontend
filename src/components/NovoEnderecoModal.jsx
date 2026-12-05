@@ -12,7 +12,6 @@ export default function NovoEnderecoModal({ open, clienteId, onClose, onCreated 
 
   useEffect(() => {
     if (open) {
-      // Limpa o formulário sempre que um novo cadastro é iniciado.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setLogradouro('');
       setNumero('');
@@ -29,20 +28,17 @@ export default function NovoEnderecoModal({ open, clienteId, onClose, onCreated 
     e.preventDefault();
     setError(null);
 
-    // Validação de campos obrigatórios e regras específicas
     const fieldErrors = [];
 
     if (!logradouro.trim()) fieldErrors.push({ field: 'logradouro', messages: ['O campo Logradouro é obrigatório.'] });
     if (!numero.trim()) fieldErrors.push({ field: 'numero', messages: ['O campo Número é obrigatório.'] });
     if (!cep.trim()) fieldErrors.push({ field: 'cep', messages: ['O campo CEP é obrigatório.'] });
 
-    // validações adicionais quando preenchidos
     const numeroTrim = numero.trim();
     if (numeroTrim && !/^[0-9]+$/.test(numeroTrim)) {
       fieldErrors.push({ field: 'numero', messages: ['Número deve conter apenas dígitos.'] });
     }
 
-    // CEP: apenas dígitos e exatamente 8 caracteres
     const cepDigits = cep.trim().replace(/[^0-9]/g, '');
     if (cep.trim() && cepDigits.length !== 8) {
       fieldErrors.push({ field: 'cep', messages: ['CEP deve conter exatamente 8 dígitos.'] });
@@ -66,7 +62,6 @@ export default function NovoEnderecoModal({ open, clienteId, onClose, onCreated 
       onCreated?.(created);
       onClose?.();
     } catch (e) {
-      // keep full error object to render fieldErrors if present
       setError(e || new Error('Erro ao criar endereço'));
     } finally {
       setLoading(false);

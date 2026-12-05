@@ -14,7 +14,6 @@ export default function NewClienteModal({ open, onClose, onCreated, onUpdated, m
       const nextNome = client?.nome || '';
       const nextCpf = client?.cpf || '';
       const nextTelefone = client?.telefone || '';
-      // Sincroniza o formulário ao alternar entre criação e edição.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setNome(nextNome);
       setCpf(nextCpf);
@@ -52,7 +51,6 @@ export default function NewClienteModal({ open, onClose, onCreated, onUpdated, m
       }
       onClose?.();
     } catch (e) {
-      // keep full error object so UI can render fieldErrors when available
       setError(e || new Error(isEdit ? 'Erro ao atualizar cliente' : 'Erro ao criar cliente'));
     } finally {
       setLoading(false);

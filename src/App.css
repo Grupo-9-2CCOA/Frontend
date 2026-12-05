@@ -727,7 +727,6 @@ button, input {
   }
 }
 
-/* Modal styles appended */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -974,7 +973,6 @@ button, input {
   outline-offset: 3px;
 }
 
-/* Visual foundation and safe polish overrides */
 :root {
   --doces-cream: #faf8f5;
   --doces-surface: #ffffff;

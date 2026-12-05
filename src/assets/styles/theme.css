@@ -1,5 +1,3 @@
-/* Shared visual layer, loaded after component styles. Geometry stays in its
-   original stylesheets; control borders remain distinct from surface dividers. */
 body,
 .main,
 .page-layout,
@@ -262,7 +260,6 @@ textarea:disabled,
   transform: none;
 }
 
-/* Opaque disabled colors stay legible and do not mimic enabled primary actions. */
 button:disabled,
 button[class]:disabled {
   background: var(--doces-subtle);
@@ -283,7 +280,6 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-/* Marcação de campos obrigatórios (formulários de pedido, cliente e endereço) */
 .campo-obrigatorio {
   color: #a72b3b;
   font-weight: 700;

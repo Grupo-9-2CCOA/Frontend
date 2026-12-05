@@ -1,5 +1,3 @@
-// IDs fixos definidos no data.sql do backend. A ordem abaixo é a ordem exibida nos selects.
-// "Cancelado" não aparece nas opções: o cancelamento é feito pelo botão "Cancelar pedido".
 export const STATUS_PAGAMENTO = [
   { id: 1, estado: 'A pagar' },
   { id: 4, estado: 'Adiantado' },
