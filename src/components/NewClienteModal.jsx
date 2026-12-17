@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createCliente, updateCliente } from '../services/clienteService';
+import { celularValido, cpfValido, mascararCelular, mascararCpf } from '../utils/formatadores';
 
 export default function NewClienteModal({ open, onClose, onCreated, onUpdated, mode = 'create', client = null }) {
   const [nome, setNome] = useState('');
@@ -12,8 +13,8 @@ export default function NewClienteModal({ open, onClose, onCreated, onUpdated, m
   useEffect(() => {
     if (open) {
       const nextNome = client?.nome || '';
-      const nextCpf = client?.cpf || '';
-      const nextTelefone = client?.telefone || '';
+      const nextCpf = mascararCpf(client?.cpf);
+      const nextTelefone = mascararCelular(client?.telefone);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setNome(nextNome);
       setCpf(nextCpf);
@@ -31,7 +32,18 @@ export default function NewClienteModal({ open, onClose, onCreated, onUpdated, m
     e.preventDefault();
     setError(null);
     if (!nome.trim() || !telefone.trim()) {
-      setError('Preencha nome e telefone');
+      setError(new Error('Preencha nome e celular.'));
+      return;
+    }
+    const fieldErrors = [];
+    if (cpf.trim() && !cpfValido(cpf)) {
+      fieldErrors.push({ field: 'CPF', messages: ['CPF inválido. Confira os números ou deixe em branco.'] });
+    }
+    if (!celularValido(telefone)) {
+      fieldErrors.push({ field: 'Celular', messages: ['Informe o celular com DDD (10 ou 11 números).'] });
+    }
+    if (fieldErrors.length > 0) {
+      setError({ fieldErrors });
       return;
     }
     setLoading(true);
@@ -71,12 +83,12 @@ export default function NewClienteModal({ open, onClose, onCreated, onUpdated, m
 
           <label>
             CPF (opcional)
-            <input name='cpf' placeholder={isEdit ? '' : '000.000.000-00'} value={cpf} onChange={(e) => setCpf(e.target.value)} />
+            <input name='cpf' inputMode='numeric' placeholder={isEdit ? '' : '000.000.000-00'} value={cpf} onChange={(e) => setCpf(mascararCpf(e.target.value))} />
           </label>
 
           <label>
             Celular<span className='campo-obrigatorio' aria-hidden='true'>*</span>
-            <input name='telefone' aria-required='true' placeholder={isEdit ? '' : '(00)00000-0000'} value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+            <input name='telefone' type='tel' inputMode='numeric' aria-required='true' placeholder={isEdit ? '' : '(00) 00000-0000'} value={telefone} onChange={(e) => setTelefone(mascararCelular(e.target.value))} />
           </label>
 
           <div style={{ textAlign: 'center', marginTop: 12 }}>
