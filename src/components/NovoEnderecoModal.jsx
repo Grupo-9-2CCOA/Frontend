@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { buscarEnderecoPorCep } from '../services/cepService';
+import { mascararCep } from '../utils/formatadores';
 import { createEndereco } from '../services/clienteService';
 
 export default function NovoEnderecoModal({ open, clienteId, onClose, onCreated }) {
@@ -9,6 +11,8 @@ export default function NovoEnderecoModal({ open, clienteId, onClose, onCreated 
   const [complemento, setComplemento] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [avisoCep, setAvisoCep] = useState(null);
+  const cepBuscado = useRef('');
 
   useEffect(() => {
     if (open) {
@@ -18,11 +22,35 @@ export default function NovoEnderecoModal({ open, clienteId, onClose, onCreated 
       setCep('');
       setComplemento('');
       setError(null);
-      setTimeout(() => ref.current?.querySelector('input[name=logradouro]')?.focus(), 10);
+      setAvisoCep(null);
+      cepBuscado.current = '';
+      setTimeout(() => ref.current?.querySelector('input[name=cep]')?.focus(), 10);
     }
   }, [open]);
 
   if (!open) return null;
+
+  const handleCepChange = async (valor) => {
+    const mascarado = mascararCep(valor);
+    setCep(mascarado);
+    const digitos = mascarado.replace(/\D/g, '');
+    if (digitos.length !== 8) {
+      setAvisoCep(null);
+      return;
+    }
+    if (digitos === cepBuscado.current) return;
+    cepBuscado.current = digitos;
+    setAvisoCep('Buscando endereço...');
+    const encontrado = await buscarEnderecoPorCep(digitos);
+    if (cepBuscado.current !== digitos) return;
+    if (!encontrado) {
+      setAvisoCep('CEP não encontrado. Preencha o logradouro manualmente.');
+      return;
+    }
+    setLogradouro(encontrado);
+    setAvisoCep(null);
+    ref.current?.querySelector('input[name=numero]')?.focus();
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -77,6 +105,12 @@ export default function NovoEnderecoModal({ open, clienteId, onClose, onCreated 
         <form className='modal-form' onSubmit={handleSubmit}>
           <p className='legenda-obrigatorio'><span className='campo-obrigatorio' aria-hidden='true'>*</span> Campos obrigatórios</p>
           <label>
+            CEP<span className='campo-obrigatorio' aria-hidden='true'>*</span>
+            <input name='cep' aria-required='true' inputMode='numeric' placeholder='00000-000' value={cep} onChange={(e) => handleCepChange(e.target.value)} />
+          </label>
+          {avisoCep && <p className='aviso-cep' role='status' style={{ margin: '-4px 0 4px', fontSize: '0.85rem' }}>{avisoCep}</p>}
+
+          <label>
             Logradouro<span className='campo-obrigatorio' aria-hidden='true'>*</span>
             <input name='logradouro' aria-required='true' value={logradouro} onChange={(e) => setLogradouro(e.target.value)} />
           </label>
@@ -84,11 +118,6 @@ export default function NovoEnderecoModal({ open, clienteId, onClose, onCreated 
           <label>
             Número<span className='campo-obrigatorio' aria-hidden='true'>*</span>
             <input name='numero' aria-required='true' value={numero} onChange={(e) => setNumero(e.target.value)} />
-          </label>
-
-          <label>
-            CEP<span className='campo-obrigatorio' aria-hidden='true'>*</span>
-            <input name='cep' aria-required='true' value={cep} onChange={(e) => setCep(e.target.value)} />
           </label>
 
           <label>

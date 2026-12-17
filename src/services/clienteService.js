@@ -59,6 +59,18 @@ export async function listClientesInativos(pagina = 0, tamanho = TAMANHO_PAGINA_
   return normalizarPaginaClientes(dados);
 }
 
+async function mensagemDadosInvalidos(res) {
+  const text = await res.text().catch(() => null);
+  try {
+    const dados = JSON.parse(text);
+    const mensagens = Object.values(dados || {}).filter((valor) => typeof valor === 'string');
+    if (mensagens.length > 0) return mensagens.join(' ');
+  } catch {
+    return text || 'Dados inválidos';
+  }
+  return text || 'Dados inválidos';
+}
+
 export async function createCliente(payload) {
   const res = await fetch(`${BASE}/clientes`, {
     method: 'POST',
@@ -69,8 +81,7 @@ export async function createCliente(payload) {
 
   if (res.status === 201) return res.json();
   if (res.status === 400) {
-    const text = await res.text().catch(() => null);
-    const err = new Error(text || 'Dados inválidos');
+    const err = new Error(await mensagemDadosInvalidos(res));
     err.status = 400;
     throw err;
   }
@@ -181,8 +192,7 @@ export async function updateCliente(id, payload) {
     throw err;
   }
   if (res.status === 400) {
-    const text = await res.text().catch(() => null);
-    const err = new Error(text || 'Dados inválidos');
+    const err = new Error(await mensagemDadosInvalidos(res));
     err.status = 400;
     throw err;
   }
