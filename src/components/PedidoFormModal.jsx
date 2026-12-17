@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { listClientes, listEnderecosPorCliente } from '../services/clienteService'
+import { listEnderecosPorCliente } from '../services/clienteService'
 import { atualizarPedido, criarPedido } from '../services/pedidoService'
 import { ENTREGA_INICIAL, PRODUCAO_INICIAL, STATUS_PAGAMENTO } from '../constants/statusPedido'
+import ClienteBusca from './ClienteBusca'
 
 import './NovoPedidoModal.css'
 
@@ -65,11 +66,9 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
   const [dataEntrega, setDataEntrega] = useState(formatarDataBrasileira(dataInicial))
   const [horario, setHorario] = useState(pedido?.dataPedido?.slice(11, 16) || '')
   const [pagamentoId, setPagamentoId] = useState(String(pedido?.pagamento?.id || 1))
-  const [clientes, setClientes] = useState([])
   const [clienteSelecionado, setClienteSelecionado] = useState(pedido?.cliente || null)
   const [enderecos, setEnderecos] = useState([])
   const [enderecoSelecionado, setEnderecoSelecionado] = useState(pedido?.endereco || null)
-  const [carregandoClientes, setCarregandoClientes] = useState(true)
   const [carregandoEnderecos, setCarregandoEnderecos] = useState(Boolean(pedido?.cliente?.id))
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
@@ -114,24 +113,17 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
 
   useEffect(() => {
     let requisicaoAtiva = true
+    if (!pedido?.cliente?.id) return undefined
 
-    const consultaEnderecos = pedido?.cliente?.id
-      ? listEnderecosPorCliente(pedido.cliente.id)
-      : Promise.resolve([])
-
-    Promise.all([listClientes(0, 500), consultaEnderecos])
-      .then(([paginaClientes, enderecosRecebidos]) => {
-        if (!requisicaoAtiva) return
-        setClientes(paginaClientes?.clientes || paginaClientes?.content || [])
-        setEnderecos(enderecosRecebidos)
+    listEnderecosPorCliente(pedido.cliente.id)
+      .then((enderecosRecebidos) => {
+        if (requisicaoAtiva) setEnderecos(enderecosRecebidos)
       })
       .catch((error) => {
-        if (requisicaoAtiva) setErro(error.message || 'Não foi possível carregar os dados do formulário.')
+        if (requisicaoAtiva) setErro(error.message || 'Não foi possível carregar os endereços do cliente.')
       })
       .finally(() => {
-        if (!requisicaoAtiva) return
-        setCarregandoClientes(false)
-        setCarregandoEnderecos(false)
+        if (requisicaoAtiva) setCarregandoEnderecos(false)
       })
 
     return () => {
@@ -139,9 +131,7 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
     }
   }, [pedido])
 
-  const selecionarCliente = async (event) => {
-    const clienteId = Number(event.target.value)
-    const cliente = clientes.find((item) => item.id === clienteId) || null
+  const selecionarCliente = async (cliente) => {
     const requisicaoAtual = requisicaoEnderecos.current + 1
     requisicaoEnderecos.current = requisicaoAtual
 
@@ -252,10 +242,7 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
 
             <label>
               <span>Cliente<span className='campo-obrigatorio' aria-hidden='true'>*</span></span>
-              <select value={clienteSelecionado?.id || ''} onChange={selecionarCliente} disabled={carregandoClientes} required>
-                <option value=''>{carregandoClientes ? 'Carregando clientes...' : 'Selecione um cliente'}</option>
-                {clientes.map((cliente) => <option key={cliente.id} value={cliente.id}>{cliente.nome}</option>)}
-              </select>
+              <ClienteBusca clienteSelecionado={clienteSelecionado} onSelecionar={selecionarCliente} disabled={salvando} />
             </label>
 
             <label>
@@ -338,7 +325,7 @@ function PedidoFormModal({ dataSelecionada, pedido = null, onClose, onSaved }) {
 
           <footer className='pedido-modal-acoes'>
             <button type='button' className='pedido-modal-cancelar' onClick={onClose} disabled={salvando}>Cancelar</button>
-            <button type='submit' className='pedido-modal-salvar' disabled={salvando || carregandoClientes || carregandoEnderecos}>
+            <button type='submit' className='pedido-modal-salvar' disabled={salvando || carregandoEnderecos}>
               {salvando ? 'Salvando...' : editando ? 'Salvar alterações' : 'Salvar pedido'}
             </button>
           </footer>
