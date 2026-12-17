@@ -76,3 +76,52 @@ jobs:
           tags: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy:
+    needs: test-and-publish
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: deploy-producao-frontend
+      cancel-in-progress: false
+    steps:
+      - name: Configurar AWS com OIDC
+        if: env.AWS_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Configurar AWS Academy
+        if: env.AWS_ROLE_ARN == ''
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Obter script de deploy da infraestrutura
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/infraestrutura
+          path: infraestrutura
+
+      - name: Verificar se o ambiente está no ar
+        id: ambiente
+        run: |
+          PARAMETRO_OK="$(aws ssm get-parameter --name /doces-com-amor/frontend/image --query Parameter.Name --output text 2>/dev/null || true)"
+          ALB_OK="$(aws elbv2 describe-target-groups --names doces-com-amor-frontends --query 'TargetGroups[0].TargetGroupName' --output text 2>/dev/null || true)"
+          if [ -n "$PARAMETRO_OK" ] && [ -n "$ALB_OK" ]; then
+            echo "ativo=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ativo=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Ambiente AWS desligado: imagem publicada no ECR, deploy ignorado."
+          fi
+
+      - name: Atualizar um par por vez sem derrubar o site
+        if: steps.ambiente.outputs.ativo == 'true'
+        run: |
+          CONTA="$(aws sts get-caller-identity --query Account --output text)"
+          IMAGEM="$CONTA.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:$GITHUB_SHA"
+          bash infraestrutura/scripts/deploy-sem-queda.sh frontend "$IMAGEM"
